@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [2.4.0] - Unreleased
+
+### Added
+
+- Express checkout: complete the payment even if the customer does not come back from Amazon Pay. On "buy now" the shop finalizes the order, sends the order confirmation and sends the customer to Amazon Pay once more; only when Amazon Pay sends the customer back (`cl=amazondispatch&action=result`) does the module complete the Checkout Session (`completeCheckoutSession()`), which starts the capture in the one-step mode and sets the order status. Amazon Pay authorises the payment before that, but neither captures it nor tells the shop about the order. A customer who closed the tab or switched apps after paying left an order "AmazonPay Authorisation pending" (`NOT_FINISHED`, folder "Problems") behind, with a charge that was only authorised; Amazon Pay cancels a Checkout Session that is not completed within 24 hours. Reported by a merchant with two such orders (19.11.2026, 29.05.2026), found in their access log: the request of the customer's return was missing.
+  - When the customer is sent to Amazon Pay, the module now links the order to its Checkout Session in the log table (`LogRepository::saveCheckoutSessionForOrder()`, object type `CHECKOUT_SESSION`; the id columns hold 32 characters, so the UUID is stored without dashes, no table change needed).
+  - New `Core\PendingCheckoutService`: for Express orders still pending after the configured time it reads the Checkout Session and completes it (`Open`), takes over the charge of an already completed one (`Completed`), or marks the order as failed (`Canceled`, or a completion Amazon Pay refuses). On completion it sets the order number at the charge permission (Seller Central "merchant order id"), the order status and the log entries the IPNs find the order by. Orders whose customer comes back in time are completed as before.
+  - Run by a cron job, command line only: `php source/modules/osc/amazonpay/bin/complete_pending_checkouts.php [--shop-id=<id>]`, e.g. every 5 minutes. The script refuses web requests, and `bin/.htaccess` denies them as well. Without the cron job pending checkouts stay pending, as before.
+  - New module setting "Express: time to wait for the return from Amazon (minutes)" (`amazonPayPendingCheckoutMinutes`, admin > Amazon Pay > Configuration), default 15, at most 1380 (23 hours, below the 24 hours after which Amazon Pay cancels the Checkout Session). After updating, install the module configuration again (`vendor/bin/oe-console oe:module:install-configuration source/modules/osc/amazonpay`) so the setting can be saved.
+
+### Fixed
+
+- IPNs could not find the order of a charge whose checkout was not completed. `processCharge()` checked `findOrderIdByChargeId() === null`, but the method returns `''` when nothing is found, so the check never applied: `load('')` failed and the IPN was only logged without an order. The check is `=== ''` now, and a charge without a known order is looked up in the Checkout Sessions of the pending Express orders (`PendingCheckoutService::findPendingOrderIdForCharge()`). As long as the checkout of an order is not completed (`Order::isAmazonPayCheckoutPending()`), an IPN for an authorised or pending charge does not change the order: it would be taken as "already paid" and the completion - and with it the capture - would be skipped. Reported by the same merchant.
+- `out/src/js/amazonpay.min.js`: `OSCAmazonPayButtonComponent.registerEvents()` used the global variable `amazonPayButton` instead of the button passed to `init()` (`this.amazonPayButton`). It only worked because the templates happen to name their button variable the same. Reported by the same merchant, who had patched it since the first installation. Source: `resources/build/js/amazonpay-checkout-button-component.js`, rebuilt with `grunt uglify:moduleproduction`.
+- Refactoring: the update of the charge permission's merchant metadata moved to `AmazonService::updateChargePermissionMerchantMetadata()`, used by the checkout and by `PendingCheckoutService`.
+- The same changes were made in the OXID 7 module `osc/amazon-pay-module` (3.4.0), there as `oe-console` command `osc:amazonpay:complete-pending-checkouts`.
+
 ## [2.3.1] - 2026-11-03
 
 ### Fixed

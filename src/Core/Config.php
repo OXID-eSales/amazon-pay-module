@@ -314,6 +314,33 @@ class Config
     }
 
     /**
+     * Express checkout: minutes the module waits for the customer to come back from Amazon Pay before
+     * PendingCheckoutService completes the Checkout Session itself. Between 1 and
+     * Constants::PENDING_CHECKOUT_MAX_MINUTES, default Constants::PENDING_CHECKOUT_MINUTES_DEFAULT.
+     *
+     * @return int
+     */
+    public function getPendingCheckoutMinutes(): int
+    {
+        return self::sanitizePendingCheckoutMinutes(
+            Registry::getConfig()->getConfigParam('amazonPayPendingCheckoutMinutes')
+        );
+    }
+
+    /**
+     * @param mixed $value
+     * @return int
+     */
+    public static function sanitizePendingCheckoutMinutes($value): int
+    {
+        if (!is_numeric($value) || (int)$value < 1) {
+            return Constants::PENDING_CHECKOUT_MINUTES_DEFAULT;
+        }
+
+        return min((int)$value, Constants::PENDING_CHECKOUT_MAX_MINUTES);
+    }
+
+    /**
      * Recipients of the refund confirmation mail, see the
      * Constants::MAIL_RECIPIENT_* modes. Unknown values are treated as "no mail".
      *

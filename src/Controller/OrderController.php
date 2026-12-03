@@ -31,6 +31,7 @@ use OxidSolutionCatalysts\AmazonPay\Core\Helper\PhpHelper;
 use OxidSolutionCatalysts\AmazonPay\Core\Logger;
 use OxidSolutionCatalysts\AmazonPay\Core\Payload;
 use OxidSolutionCatalysts\AmazonPay\Core\Provider\OxidServiceProvider;
+use OxidSolutionCatalysts\AmazonPay\Core\Repository\LogRepository;
 use Psr\Log\LogLevel;
 use stdClass;
 
@@ -389,6 +390,18 @@ class OrderController extends OrderController_parent
                 (strpos($redirectUrl, 'https://pay.amazon') === 0 ||
                  strpos($redirectUrl, 'https://payments.amazon') === 0)
             ) {
+                // the payment is only completed when the customer comes back; if not, the order is found
+                // by its Checkout Session (PendingCheckoutService, IPNs)
+                /** @var string $userId */
+                $userId = $oOrder->getFieldData('oxuserid');
+                /** @var string $shopId */
+                $shopId = $oOrder->getFieldData('oxshopid');
+                oxNew(LogRepository::class)->saveCheckoutSessionForOrder(
+                    (string)$oOrder->getId(),
+                    OxidServiceProvider::getAmazonService()->getCheckoutSessionId(),
+                    (string)$userId,
+                    (string)$shopId
+                );
                 Registry::getUtils()->redirect($redirectUrl, false, 302);
             }
             return;

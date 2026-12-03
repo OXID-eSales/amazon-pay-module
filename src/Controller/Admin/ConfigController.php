@@ -158,6 +158,10 @@ class ConfigController extends AdminController
             $conf['amazonPayCancelMailRecipient'] ?? null
         );
 
+        $conf['amazonPayPendingCheckoutMinutes'] = (string)Config::sanitizePendingCheckoutMinutes(
+            $conf['amazonPayPendingCheckoutMinutes'] ?? null
+        );
+
         if (!isset($conf['blAmazonPayExpressPDP'])) {
             $conf['blAmazonPayExpressPDP'] = false;
         }

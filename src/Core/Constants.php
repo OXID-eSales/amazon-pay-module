@@ -64,6 +64,37 @@ class Constants
     const CHECKOUT_OPEN = 'Open';
 
     /**
+     * @var string States of a Checkout Session, besides CHECKOUT_OPEN
+     */
+    const CHECKOUT_COMPLETED = 'Completed';
+    const CHECKOUT_CANCELED = 'Canceled';
+
+    /**
+     * @var string Remark of an order whose Amazon Pay payment is not completed yet (oxorder.osc_amazon_remark).
+     * Kept here, not in Model\Order: referencing a class of the module's extension chain directly would load
+     * it before the shop resolved the chain.
+     */
+    const ORDER_REMARK_PENDING = 'AmazonPay Authorisation pending';
+
+    /**
+     * @var string Object type of the log entry that links an order to its Checkout Session, written when the
+     * customer is sent to Amazon Pay to finish an Express checkout
+     */
+    const LOG_OBJECT_TYPE_CHECKOUT_SESSION = 'CHECKOUT_SESSION';
+
+    /**
+     * Express checkout: minutes the module waits for the customer to come back from Amazon Pay before it
+     * completes the Checkout Session itself (module setting amazonPayPendingCheckoutMinutes)
+     */
+    const PENDING_CHECKOUT_MINUTES_DEFAULT = 15;
+
+    /**
+     * Amazon Pay cancels a Checkout Session that is not completed within 24 hours. The module stops a bit
+     * earlier, so a run does not race with the cancellation.
+     */
+    const PENDING_CHECKOUT_MAX_MINUTES = 23 * 60;
+
+    /**
      * Modes of the "sign in via the Amazon email address" feature
      * (module setting amazonPayLoginByEMail). The feature signs a customer into
      * an existing shop account when the Amazon account uses the same email

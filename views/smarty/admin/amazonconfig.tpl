@@ -223,6 +223,14 @@
             </div>
         </div>
 
+        <div class="form-group">
+            <label for="pendingcheckoutminutes">[{oxmultilang ident="OSC_AMAZONPAY_PENDING_CHECKOUT_MINUTES"}]</label>
+            <div class="controls">
+                <input type="number" min="1" max="1380" step="1" name="conf[amazonPayPendingCheckoutMinutes]" id="pendingcheckoutminutes" class="form-control" value="[{$config->getPendingCheckoutMinutes()}]" required />
+                <span class="help-block">[{oxmultilang ident="HELP_OSC_AMAZONPAY_PENDING_CHECKOUT_MINUTES"}]</span>
+            </div>
+        </div>
+
         <div class="form-group jsonform-error-captureType">
             <label for="captype">[{oxmultilang ident="OSC_AMAZONPAY_CAPTYPE"}]</label>
             <div class="controls">

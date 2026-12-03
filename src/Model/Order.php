@@ -159,7 +159,7 @@ class Order extends Order_parent
             case "AMZ_PAYMENT_PENDING":
                 $this->setFieldData('oxtransstatus', 'NOT_FINISHED');
                 $this->setFieldData('oxfolder', 'ORDERFOLDER_PROBLEMS');
-                $this->setFieldData('osc_amazon_remark', 'AmazonPay Authorisation pending');
+                $this->setFieldData('osc_amazon_remark', Constants::ORDER_REMARK_PENDING);
                 $this->save();
                 break;
 
@@ -229,6 +229,28 @@ class Order extends Order_parent
                 $this->save();
                 break;
         }
+    }
+
+    /**
+     * Whether the order was finalized in the shop, but its Amazon Pay checkout was not completed yet: the
+     * customer was sent to Amazon Pay (Express) and the completion of the Checkout Session is still open.
+     * IPNs must not change such an order before the checkout is completed (by the customer's return or by
+     * PendingCheckoutService), otherwise the completion would be skipped as "already paid".
+     *
+     * @return bool
+     */
+    public function isAmazonPayCheckoutPending(): bool
+    {
+        /** @var string|null $transStatus */
+        $transStatus = $this->getFieldData('oxtransstatus');
+        /** @var string|null $remark */
+        $remark = $this->getFieldData('osc_amazon_remark');
+        /** @var string|null $transId */
+        $transId = $this->getFieldData('oxtransid');
+
+        return (string)$transStatus === 'NOT_FINISHED'
+            && (string)$remark === Constants::ORDER_REMARK_PENDING
+            && (string)$transId === '';
     }
 
     /**

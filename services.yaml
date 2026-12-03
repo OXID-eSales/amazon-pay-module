@@ -11,3 +11,8 @@ services:
   OxidSolutionCatalysts\AmazonPay\Service\:
     resource: 'src/Service/*'
     public: true
+
+  OxidSolutionCatalysts\AmazonPay\Command\CompletePendingCheckoutsCommand:
+    class: OxidSolutionCatalysts\AmazonPay\Command\CompletePendingCheckoutsCommand
+    tags:
+      - { name: 'console.command', command: 'osc:amazonpay:complete-pending-checkouts' }

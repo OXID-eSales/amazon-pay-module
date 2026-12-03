@@ -12,7 +12,7 @@
         },
 
         registerEvents: function () {
-            amazonPayButton.onClick(function(){
+            this.amazonPayButton.onClick(function(){
                 OSCAmazonPayButtonComponent.payButtonClickHandler();
             });
         },

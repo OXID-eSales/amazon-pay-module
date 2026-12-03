@@ -420,26 +420,38 @@ class AmazonService
         $orderOxId = Registry::getSession()->getVariable('sess_challenge');
         $oOrder = oxNew(Order::class);
         if ($oOrder->load($orderOxId) && !empty($chargePermissionId)) {
-            $activeShop = Registry::getConfig()->getActiveShop();
-            /** @var string $oxCompany */
-            $oxCompany = $activeShop ? $activeShop->getFieldData('oxcompany') : '';
-            /** @var string $oxOrderSubject */
-            $oxOrderSubject = $activeShop ? $activeShop->getFieldData('oxordersubject') : '';
             /** @var string $oxOrderNr */
             $oxOrderNr = $oOrder->getFieldData('oxordernr');
-
-            $result = OxidServiceProvider::getAmazonClient()->updateChargePermission(
-                $chargePermissionId,
-                [
-                    'merchantMetadata' => [
-                        'merchantStoreName' => $oxCompany,
-                        'merchantReferenceId' => $oxOrderNr,
-                        'noteToBuyer' => $oxOrderSubject
-                    ]
-                ]
-            );
+            $result = $this->updateChargePermissionMerchantMetadata($chargePermissionId, (string)$oxOrderNr);
             $this->checkAmazonResult($result, $basket, $logger);
         }
+    }
+
+    /**
+     * Shop name, order number and note to the buyer for the charge permission, shown in Seller Central
+     *
+     * @param string $chargePermissionId
+     * @param string $orderNr
+     * @return array result of the API call
+     */
+    public function updateChargePermissionMerchantMetadata(string $chargePermissionId, string $orderNr): array
+    {
+        $activeShop = Registry::getConfig()->getActiveShop();
+        /** @var string $oxCompany */
+        $oxCompany = $activeShop ? $activeShop->getFieldData('oxcompany') : '';
+        /** @var string $oxOrderSubject */
+        $oxOrderSubject = $activeShop ? $activeShop->getFieldData('oxordersubject') : '';
+
+        return OxidServiceProvider::getAmazonClient()->updateChargePermission(
+            $chargePermissionId,
+            [
+                'merchantMetadata' => [
+                    'merchantStoreName' => $oxCompany,
+                    'merchantReferenceId' => $orderNr,
+                    'noteToBuyer' => $oxOrderSubject
+                ]
+            ]
+        );
     }
 
     /**
@@ -670,15 +682,24 @@ class AmazonService
         $chargeId = $response['chargeId'];
         $orderId = $repository->findOrderIdByChargeId($chargeId);
 
-        // @phpstan-ignore-next-line
-        if ($orderId === null) {
-            return;
+        // The log entries the charge is found by are only written when the checkout is completed. If the
+        // customer did not come back from Amazon Pay (Express), find the order by its Checkout Session.
+        if ($orderId === '') {
+            $orderId = oxNew(PendingCheckoutService::class)->findPendingOrderIdForCharge(
+                (string)($response['chargePermissionId'] ?? ''),
+                $chargeId
+            );
         }
 
         /** @var \OxidSolutionCatalysts\AmazonPay\Model\Order $order */
         $order = oxNew(Order::class);
-        if ($order->load($orderId)) {
-            switch ($response['statusDetails']['state']) {
+        if ($orderId !== '' && $order->load($orderId)) {
+            $state = $response['statusDetails']['state'];
+            // As long as the checkout is not completed, an authorisation must not change the order: it would
+            // be taken as "already paid", and the completion - and with it the capture - would be skipped.
+            // The checkout is completed by the customer's return or by PendingCheckoutService.
+            $isPending = $order->isAmazonPayCheckoutPending() && ($state === 'Authorized' || $state === 'Pending');
+            switch ($isPending ? '' : $state) {
                 case "Declined":
                     $order->updateAmazonPayOrderStatus('AMZ_AUTH_OR_CAPT_DECLINED', [
                         'result' => $result

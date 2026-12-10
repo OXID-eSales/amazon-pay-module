@@ -13,6 +13,7 @@ use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\ModuleConfigurationDaoBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActivationBridgeInterface;
+use OxidSolutionCatalysts\AmazonPay\Core\CmpScriptAttributes;
 use OxidSolutionCatalysts\AmazonPay\Core\Config;
 use OxidSolutionCatalysts\AmazonPay\Core\Constants;
 
@@ -21,6 +22,11 @@ use OxidSolutionCatalysts\AmazonPay\Core\Constants;
  */
 class ConfigController extends AdminController
 {
+    /**
+     * @var string[] parts of the consent manager attributes dropped on save, shown once after saving
+     */
+    protected $cmpDroppedAttributes = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -37,6 +43,15 @@ class ConfigController extends AdminController
 
         $config = new Config();
         $this->addTplParam('config', $config);
+
+        $cmpScriptAttributes = $config->getCmpScriptAttributes();
+        $this->addTplParam('cmpScriptAttributes', $cmpScriptAttributes->toHtml());
+        // without a non-JavaScript type the browser runs the loader at once, i.e. without consent
+        $this->addTplParam(
+            'cmpScriptAttributesUnblocked',
+            !$cmpScriptAttributes->isEmpty() && !$cmpScriptAttributes->blocksExecution()
+        );
+        $this->addTplParam('cmpDroppedAttributes', $this->cmpDroppedAttributes);
 
         $displayPrivateKey = $config->getPrivateKey() ? $config->getFakePrivateKey() : '';
         $this->addTplParam('displayPrivateKey', $displayPrivateKey);
@@ -64,6 +79,11 @@ class ConfigController extends AdminController
     public function save()
     {
         $confArr = (array)Registry::getRequest()->getRequestEscapedParameter('conf');
+        // the escaped parameter turns the quotes of the attributes into entities; CmpScriptAttributes escapes itself
+        $rawConfArr = (array)Registry::getRequest()->getRequestParameter('conf');
+        if (array_key_exists('amazonPayCmpScriptAttributes', $rawConfArr)) {
+            $confArr['amazonPayCmpScriptAttributes'] = (string)$rawConfArr['amazonPayCmpScriptAttributes'];
+        }
         $shopId = Registry::getConfig()->getShopId();
 
         $confArr = $this->handleSpecialFields($confArr);
@@ -168,6 +188,10 @@ class ConfigController extends AdminController
         $conf['amazonPayPendingCheckoutMinutes'] = (string)Config::sanitizePendingCheckoutMinutes(
             $conf['amazonPayPendingCheckoutMinutes'] ?? null
         );
+
+        $cmpScriptAttributes = new CmpScriptAttributes((string)($conf['amazonPayCmpScriptAttributes'] ?? ''));
+        $conf['amazonPayCmpScriptAttributes'] = $cmpScriptAttributes->toHtml();
+        $this->cmpDroppedAttributes = $cmpScriptAttributes->getDroppedAttributes();
 
         $shopOrderFolders = $config->getShopOrderFolders();
         $conf['amazonPayOrderFolderNew'] = Config::sanitizeOrderFolder(

@@ -1,5 +1,6 @@
 {% block amazonpay_user_checkout_shipping_head_twig %}
     {% capture assign = "amazonpay_script_user_checkout_shipping_head" %}
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         var userChangeShippingAddress = document.getElementById('userChangeShippingAddress');
         userChangeShippingAddress.addEventListener('click', function(e) {
         e.preventDefault();
@@ -7,6 +8,7 @@
         amazon.Pay.bindChangeAction('#userChangeShippingAddress', {
         amazonCheckoutSessionId: '{{ oViewConf.getAmazonSessionId() }}',
         changeAction: 'changeAddress'
+        });
         });
     {% endcapture %}
     {{ script({ add: amazonpay_script_user_checkout_shipping_head, dynamic: __oxid_include_dynamic }) }}

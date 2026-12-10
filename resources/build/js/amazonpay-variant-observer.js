@@ -15,12 +15,10 @@ const callback = (mutationList, observer) => {
         if (mutation.type === "childList") {
             // after the dropdown is changed, force re-rendering of the amazonpay button
             oscAmazonPayButtonIsRendered = false;
-            oscAmazonPayRenderAmazonButton();
-            // check the state of the oxid basket and set the amazonpay button state accordingly
-            oscAmazonPaySetAmazonButtonState();
-            // re-register the amazonpay button onClick handler
-            // this gets removed every time when oxid replaces the html source code for the dropdowns
-            oscAmazonPayRegisterAmazonPayClickHandler();
+            // render the button, check the state of the oxid basket and set the amazonpay button state accordingly,
+            // re-register the amazonpay button onClick handler (removed every time when oxid replaces the html
+            // source code for the dropdowns) - once checkout.js is loaded, see oscAmazonPayWhenReady
+            oscAmazonPayWhenReady(oscAmazonPayInitAmazonButton);
         }
 
     }

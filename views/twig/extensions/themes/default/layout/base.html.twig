@@ -3,7 +3,15 @@
 {% block base_js %}
     {{ parent() }}
     {% if oViewConf.isAmazonActive() %}
-        {{ script({ include: "https://static-eu.payments-amazon.com/checkout.js", priority: 1, dynamic: __oxid_include_dynamic }) }}
+        {# Queue for the Amazon Pay snippets, see amazonpay-consent.js #}
+        <script src="{{ oViewConf.getAmazonPayConsentScriptUrl() }}"></script>
+        {% set amazonPayCmpAttributes = oViewConf.getAmazonPayCmpScriptAttributes() %}
+        {% if amazonPayCmpAttributes %}
+            {# Loader for the consent management platform: runs only when the platform releases it #}
+            <script {{ amazonPayCmpAttributes|raw }}>window.oscAmazonPayLoad();</script>
+        {% else %}
+            {{ script({ include: "https://static-eu.payments-amazon.com/checkout.js", priority: 1, dynamic: __oxid_include_dynamic }) }}
+        {% endif %}
     {% endif %}
 {% endblock %}
 

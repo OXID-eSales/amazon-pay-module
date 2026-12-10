@@ -1,5 +1,6 @@
 [{block name="amazonpay_shippingandpayment_flow"}]
 [{capture name="amazonpay_script"}]
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
     $('#amznChangePayment').click(function (e) {
     e.preventDefault();
     });
@@ -7,6 +8,7 @@
     amazonCheckoutSessionId: '[{$oViewConf->getAmazonSessionId()}]',
     changeAction: 'changeAddress'
     });
+        });
     [{/capture}]
 [{oxscript add=$smarty.capture.amazonpay_script}]
 <div class="row">

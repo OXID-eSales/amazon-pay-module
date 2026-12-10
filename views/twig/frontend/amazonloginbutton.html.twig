@@ -4,6 +4,7 @@
 {% block amazonpay_amazonloginbutton %}
     <div class="amazonpay-button {{ buttonclass }}" id="{{ buttonId }}"></div>
     {% capture assign = "amazonpay_login_script" %}
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         if (typeof {{ buttonId }}_is_rendered === "undefined" || {{ buttonId }}_is_rendered !== true) {
             amazon.Pay.renderButton('#{{ buttonId }}', {
                 merchantId: '{{ amazonConfig.getMerchantId() }}',
@@ -21,6 +22,7 @@
             });
             {{ buttonId }}_is_rendered = true;
         }
+        });
     {% endcapture %}
     {{ script({ add: amazonpay_login_script, dynamic: __oxid_include_dynamic }) }}
 {% endblock %}

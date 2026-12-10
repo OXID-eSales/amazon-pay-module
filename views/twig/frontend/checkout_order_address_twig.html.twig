@@ -1,5 +1,6 @@
 {% block amazonpay_checkout_order_address_twig %}
     {% capture assign = "amazonpay_script_checkout_order" %}
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         var amzChangeDelAddress = document.getElementById('amznChangeDelAddress');
 
         amzChangeDelAddress.addEventListener('click', function(e) {
@@ -9,6 +10,7 @@
         amazon.Pay.bindChangeAction('#amznChangeDelAddress', {
         amazonCheckoutSessionId: '{{ oViewConf.getAmazonSessionId() }}',
         changeAction: 'changeAddress'
+        });
         });
     {% endcapture %}
     {% set oDeliveryAddress = oView.getDeliveryAddressAsObj() %}

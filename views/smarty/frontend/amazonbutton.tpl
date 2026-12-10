@@ -4,6 +4,7 @@
 [{block name="amazonpay_amazonbutton"}]
     <div class="amazonpay-button [{$buttonclass}] nonexpress" id="[{$buttonId}]"></div>
     [{capture name="amazonpay_script"}]
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         var amazonPayButton = amazon.Pay.renderButton('#[{$buttonId}]', {
             merchantId: '[{$amazonConfig->getMerchantId()}]',
             publicKeyId : '[{$amazonConfig->getPublicKeyId()}]',
@@ -15,6 +16,7 @@
         });
         OSCAmazonPayButtonComponent.init(amazonPayButton, '[{$aPayload}]', '[{$oViewConf->signature}]');
         OSCAmazonPayCheckoutAGBComponent.init();
+        });
     [{/capture}]
     [{oxscript add=$smarty.capture.amazonpay_script}]
 [{/block}]

@@ -4,6 +4,7 @@
 {% block amazonpay_amazonbutton %}
     <div class="amazonpay-button {{ buttonclass }} nonexpress" id="{{ buttonId }}"></div>
     {% capture assign = "amazonpay_script_amazonbutton" %}
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         if (typeof {{ buttonId }}_is_rendered === "undefined" || {{ buttonId }}_is_rendered !== true) {
             var amazonPayButton = amazon.Pay.renderButton('#{{ buttonId }}', {
                 merchantId: '{{ amazonConfig.getMerchantId() }}',
@@ -18,6 +19,7 @@
             OSCAmazonPayCheckoutAGBComponent.init();
         {{ buttonId }}_is_rendered = true;
         }
+        });
     {% endcapture %}
     {{ script({ add: amazonpay_script_amazonbutton, dynamic: __oxid_include_dynamic }) }}
 {% endblock %}

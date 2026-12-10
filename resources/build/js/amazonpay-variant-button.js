@@ -74,10 +74,24 @@ oscAmazonPayRenderAmazonButton = () => {
     }
 };
 
-// set render the button and set states initially
-oscAmazonPayToBasket = document.getElementById(oscAmazonPayBasketSelector);
-if (typeof oscAmazonPayToBasket !== "undefined") {
+// render the button, set its state and register the click handler
+oscAmazonPayInitAmazonButton = () => {
     oscAmazonPayRenderAmazonButton();
     oscAmazonPaySetAmazonButtonState();
     oscAmazonPayRegisterAmazonPayClickHandler();
+};
+
+// run as soon as checkout.js is loaded, which may be blocked by a consent management platform until the customer
+// consents (oscAmazonPayWhenReady, amazonpay-consent.js); without the queue (theme copy of an older base_js
+// template) only if checkout.js is there
+oscAmazonPayWhenReady = window.oscAmazonPayWhenReady || ((fn) => {
+    if (window.amazon && window.amazon.Pay) {
+        fn();
+    }
+});
+
+// set render the button and set states initially
+oscAmazonPayToBasket = document.getElementById(oscAmazonPayBasketSelector);
+if (typeof oscAmazonPayToBasket !== "undefined") {
+    oscAmazonPayWhenReady(oscAmazonPayInitAmazonButton);
 }

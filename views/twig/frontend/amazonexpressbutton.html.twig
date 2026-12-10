@@ -8,6 +8,7 @@
 {% block amazonpay_amazonexpressbutton %}
     <div class="amazonpay-button {{ buttonclass }} express" id="{{ buttonId }}"></div>
     {% capture assign = "amazonpay_script_expressbutton" %}
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         if (typeof {{ buttonId }}_is_rendered === "undefined" || {{ buttonId }}_is_rendered !== true) {
             amazon.Pay.renderButton('#{{ buttonId }}', {
                 merchantId: '{{ amazonConfig.getMerchantId() }}',
@@ -31,6 +32,7 @@
             });
         {% endif %}
         }
+        });
     {% endcapture %}
     {{ script({ add: amazonpay_script_expressbutton, dynamic: __oxid_include_dynamic }) }}
 {% endblock %}

@@ -1,11 +1,13 @@
 [{block name="amazonpay_checkout_order_address_wave"}]
     [{capture name="amazonpay_script"}]
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         $('#amznChangeAddress').click(function (e) {
             e.preventDefault();
         });
         amazon.Pay.bindChangeAction('#amznChangeAddress', {
             amazonCheckoutSessionId: '[{$oViewConf->getAmazonSessionId()}]',
             changeAction: 'changeAddress'
+        });
         });
     [{/capture}]
     [{assign var="oDeliveryAddress" value=$oView->getDeliveryAddressAsObj()}]

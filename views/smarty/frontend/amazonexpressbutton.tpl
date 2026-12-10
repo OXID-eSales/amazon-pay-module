@@ -10,6 +10,7 @@
     <div class="amazonpay-button [{$buttonclass}] express" id="[{$buttonId}]"></div>
 
     [{capture name="amazonpay_script"}]
+        ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
         amazon.Pay.renderButton('#[{$buttonId}]', {
             merchantId: '[{$amazonConfig->getMerchantId()}]',
                 sandbox: [{if $amazonConfig->isSandbox()}]true[{else}]false[{/if}],
@@ -31,6 +32,7 @@
                 window.location.href = '[{$oViewConf->getSelfActionLink()}]' + '&cl=order&useAmazonNonExpress=true' +'&anid=[{$oxArticlesId}]';
             });
         [{/if}]
+        });
     [{/capture}]
     [{oxscript add=$smarty.capture.amazonpay_script}]
 [{/block}]

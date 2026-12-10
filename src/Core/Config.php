@@ -272,6 +272,20 @@ class Config
     }
 
     /**
+     * Whether the customer is told that the shipping method was changed to one that can be paid with
+     * Amazon Pay (message AMAZON_PAY_LASTSHIPSETNOTVALID). The change itself happens either way.
+     *
+     * @return bool
+     */
+    public function showShipSetChangeNotice(): bool
+    {
+        $value = Registry::getConfig()->getConfigParam('blAmazonPayShowShipSetChangeNotice');
+
+        // not saved yet (module not reactivated after the update): keep showing the notice
+        return $value === null ? true : (bool)$value;
+    }
+
+    /**
      * @return bool
      */
     public function socialLoginDeactivated(): bool

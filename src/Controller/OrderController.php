@@ -7,6 +7,7 @@
 
 namespace OxidSolutionCatalysts\AmazonPay\Controller;
 
+use OxidEsales\Eshop\Application\Model\Basket;
 use Exception;
 use OxidEsales\Eshop\Application\Component\UserComponent;
 use OxidEsales\Eshop\Application\Model\Address as CoreAddress;
@@ -506,7 +507,9 @@ class OrderController extends OrderController_parent
                             'lastShipSet: ' . (string) $lastShipSet . PHP_EOL
                         );
                     }
-                    Registry::getUtilsView()->addErrorToDisplay('AMAZON_PAY_LASTSHIPSETNOTVALID');
+                    if ($amazonConfig->showShipSetChangeNotice()) {
+                        Registry::getUtilsView()->addErrorToDisplay('AMAZON_PAY_LASTSHIPSETNOTVALID');
+                    }
                 }
                 $actShipSet = (string)$fallbackShipSet;
             }
@@ -541,7 +544,7 @@ class OrderController extends OrderController_parent
             $basket = Registry::getSession()->getBasket();
             $basket->setPayment(Constants::PAYMENT_ID_EXPRESS);
 
-            if ($anid !== '') {
+            if ($anid !== '' && !$this->isArticleInAmazonBasket($basket, $anid)) {
                 $basket->addToBasket(
                     $anid,
                     1
@@ -554,5 +557,24 @@ class OrderController extends OrderController_parent
             $database->rollbackTransaction();
             throw $exception;
         }
+    }
+
+    /**
+     * Whether the article is already in the basket. Entering the checkout again (e.g. a second return to the
+     * review page) must not add it once more and so raise its amount.
+     *
+     * @param Basket $basket
+     * @param string $articleId
+     * @return bool
+     */
+    protected function isArticleInAmazonBasket(Basket $basket, string $articleId): bool
+    {
+        foreach ($basket->getContents() as $basketItem) {
+            if ($basketItem->getProductId() === $articleId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

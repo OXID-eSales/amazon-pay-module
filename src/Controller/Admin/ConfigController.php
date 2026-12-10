@@ -178,6 +178,10 @@ class ConfigController extends AdminController
             $conf['blAmazonPayExpressPDP'] = false;
         }
 
+        if (!isset($conf['blAmazonPayShowShipSetChangeNotice'])) {
+            $conf['blAmazonPayShowShipSetChangeNotice'] = false;
+        }
+
         if (!isset($conf['blAmazonSocialLoginDeactivated'])) {
             $conf['blAmazonSocialLoginDeactivated'] = false;
         }

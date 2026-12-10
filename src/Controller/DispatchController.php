@@ -7,6 +7,7 @@
 
 namespace OxidSolutionCatalysts\AmazonPay\Controller;
 
+use OxidEsales\Eshop\Application\Model\Basket;
 use Aws\Sns\Message;
 use Aws\Sns\MessageValidator;
 use Exception;
@@ -222,7 +223,7 @@ class DispatchController extends FrontendController
         try {
             $basket = Registry::getSession()->getBasket();
             $basket->setPayment(Constants::PAYMENT_ID_EXPRESS);
-            if ($anid !== '') {
+            if ($anid !== '' && !$this->isArticleInAmazonBasket($basket, $anid)) {
                 $basket->addToBasket(
                     $anid,
                     1
@@ -255,5 +256,24 @@ class DispatchController extends FrontendController
     protected function showMessageAndExit(string $msg = '')
     {
         Registry::getUtils()->showMessageAndExit($msg);
+    }
+
+    /**
+     * Whether the article is already in the basket. Entering the checkout again (e.g. a second return to the
+     * review page) must not add it once more and so raise its amount.
+     *
+     * @param Basket $basket
+     * @param string $articleId
+     * @return bool
+     */
+    protected function isArticleInAmazonBasket(Basket $basket, string $articleId): bool
+    {
+        foreach ($basket->getContents() as $basketItem) {
+            if ($basketItem->getProductId() === $articleId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

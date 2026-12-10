@@ -231,6 +231,34 @@
             </div>
         </div>
 
+        <div class="form-group">
+            <label for="order_folder_new">[{oxmultilang ident="OSC_AMAZONPAY_ORDER_FOLDER_NEW"}]</label>
+            <div class="controls">
+                <select name="conf[amazonPayOrderFolderNew]" id="order_folder_new" class="form-control" required>
+                    [{foreach from=$config->getShopOrderFolders() item=folder}]
+                    <option value="[{$folder}]" [{if $config->getOrderFolderNew() == $folder}]selected[{/if}]>
+                        [{oxmultilang ident=$folder noerror=true}]
+                    </option>
+                    [{/foreach}]
+                </select>
+                <span class="help-block">[{oxmultilang ident="HELP_OSC_AMAZONPAY_ORDER_FOLDER_NEW"}]</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="order_folder_problems">[{oxmultilang ident="OSC_AMAZONPAY_ORDER_FOLDER_PROBLEMS"}]</label>
+            <div class="controls">
+                <select name="conf[amazonPayOrderFolderProblems]" id="order_folder_problems" class="form-control" required>
+                    [{foreach from=$config->getShopOrderFolders() item=folder}]
+                    <option value="[{$folder}]" [{if $config->getOrderFolderProblems() == $folder}]selected[{/if}]>
+                        [{oxmultilang ident=$folder noerror=true}]
+                    </option>
+                    [{/foreach}]
+                </select>
+                <span class="help-block">[{oxmultilang ident="HELP_OSC_AMAZONPAY_ORDER_FOLDER_PROBLEMS"}]</span>
+            </div>
+        </div>
+
         <div class="form-group jsonform-error-captureType">
             <label for="captype">[{oxmultilang ident="OSC_AMAZONPAY_CAPTYPE"}]</label>
             <div class="controls">

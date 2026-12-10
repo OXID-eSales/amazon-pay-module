@@ -400,6 +400,108 @@ class Config
     }
 
     /**
+     * Order folder for successfully authorised or captured Amazon Pay orders.
+     * Default Constants::ORDER_FOLDER_NEW_DEFAULT.
+     *
+     * @return string
+     */
+    public function getOrderFolderNew(): string
+    {
+        return $this->readOrderFolderSetting('amazonPayOrderFolderNew', Constants::ORDER_FOLDER_NEW_DEFAULT);
+    }
+
+    /**
+     * Order folder for pending, failed or declined Amazon Pay payments.
+     * Default Constants::ORDER_FOLDER_PROBLEMS_DEFAULT.
+     *
+     * @return string
+     */
+    public function getOrderFolderProblems(): string
+    {
+        return $this->readOrderFolderSetting(
+            'amazonPayOrderFolderProblems',
+            Constants::ORDER_FOLDER_PROBLEMS_DEFAULT
+        );
+    }
+
+    /**
+     * @param string $value
+     * @return void
+     */
+    public function setOrderFolderNew(string $value): void
+    {
+        $this->saveModuleSetting(
+            'amazonPayOrderFolderNew',
+            self::sanitizeOrderFolder($value, Constants::ORDER_FOLDER_NEW_DEFAULT, $this->getShopOrderFolders())
+        );
+    }
+
+    /**
+     * @param string $value
+     * @return void
+     */
+    public function setOrderFolderProblems(string $value): void
+    {
+        $this->saveModuleSetting(
+            'amazonPayOrderFolderProblems',
+            self::sanitizeOrderFolder($value, Constants::ORDER_FOLDER_PROBLEMS_DEFAULT, $this->getShopOrderFolders())
+        );
+    }
+
+    /**
+     * Names of the order folders of the shop (keys of the config option aOrderfolder),
+     * the folders the order folder settings can choose from
+     *
+     * @return string[]
+     */
+    public function getShopOrderFolders(): array
+    {
+        $folders = Registry::getConfig()->getConfigParam('aOrderfolder');
+
+        return is_array($folders) ? array_map('strval', array_keys($folders)) : [];
+    }
+
+    /**
+     * An order folder setting must name a folder of the shop; otherwise the order would
+     * vanish from the folder selection of the order list. An empty or unknown value falls back
+     * to the default. Without folder list (aOrderfolder not set) any non-empty value is kept.
+     *
+     * @param mixed $value
+     * @param string $default
+     * @param string[] $shopFolders
+     * @return string
+     */
+    public static function sanitizeOrderFolder($value, string $default, array $shopFolders): string
+    {
+        $value = is_string($value) ? trim($value) : '';
+        if ($value === '') {
+            return $default;
+        }
+        if ($shopFolders !== [] && !in_array($value, $shopFolders, true)) {
+            return $default;
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param string $key
+     * @param string $default
+     * @return string
+     */
+    private function readOrderFolderSetting(string $key, string $default): string
+    {
+        try {
+            $value = $this->getStringConfigValue($key);
+        } catch (Throwable $throwable) {
+            // module configuration not installed again after the update
+            $value = '';
+        }
+
+        return self::sanitizeOrderFolder($value, $default, $this->getShopOrderFolders());
+    }
+
+    /**
      * Recipients of the refund confirmation mail, see the
      * Constants::MAIL_RECIPIENT_* modes. Unknown values are treated as "no mail".
      *

@@ -62,7 +62,7 @@ $aModule = [
         'en' => 'Use of the online payment service from amazon.com'
     ],
     'thumbnail' => 'img/amazon-pay-logo.png',
-    'version' => '3.4.0-rc.1',
+    'version' => '3.4.0-rc.2',
     'author' => 'OXID eSales AG',
     'url' => 'https://www.oxid-esales.com',
     'email' => 'info@oxid-esales.com',
@@ -296,5 +296,7 @@ $aModule = [
         ['name' => 'amazonPayRefundMailRecipient', 'type' => 'str', 'value' => '0', 'group' => null],
         ['name' => 'amazonPayCancelMailRecipient', 'type' => 'str', 'value' => '0', 'group' => null],
         ['name' => 'amazonPayPendingCheckoutMinutes', 'type' => 'str', 'value' => '15', 'group' => null],
+        ['name' => 'amazonPayOrderFolderNew', 'type' => 'str', 'value' => 'ORDERFOLDER_NEW', 'group' => null],
+        ['name' => 'amazonPayOrderFolderProblems', 'type' => 'str', 'value' => 'ORDERFOLDER_PROBLEMS', 'group' => null],
     ]
 ];

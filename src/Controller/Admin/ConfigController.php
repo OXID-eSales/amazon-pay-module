@@ -162,6 +162,18 @@ class ConfigController extends AdminController
             $conf['amazonPayPendingCheckoutMinutes'] ?? null
         );
 
+        $shopOrderFolders = $config->getShopOrderFolders();
+        $conf['amazonPayOrderFolderNew'] = Config::sanitizeOrderFolder(
+            $conf['amazonPayOrderFolderNew'] ?? null,
+            Constants::ORDER_FOLDER_NEW_DEFAULT,
+            $shopOrderFolders
+        );
+        $conf['amazonPayOrderFolderProblems'] = Config::sanitizeOrderFolder(
+            $conf['amazonPayOrderFolderProblems'] ?? null,
+            Constants::ORDER_FOLDER_PROBLEMS_DEFAULT,
+            $shopOrderFolders
+        );
+
         if (!isset($conf['blAmazonPayExpressPDP'])) {
             $conf['blAmazonPayExpressPDP'] = false;
         }

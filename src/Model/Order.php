@@ -155,10 +155,14 @@ class Order extends Order_parent
             $this->_setFieldData('oxtransid', $data['chargeId']);
         }
 
+        $amazonConfig = oxNew(Config::class);
+        $folderNew = $amazonConfig->getOrderFolderNew();
+        $folderProblems = $amazonConfig->getOrderFolderProblems();
+
         switch ($amazonPayStatus) {
             case "AMZ_PAYMENT_PENDING":
                 $this->_setFieldData('oxtransstatus', 'NOT_FINISHED');
-                $this->_setFieldData('oxfolder', 'ORDERFOLDER_PROBLEMS');
+                $this->_setFieldData('oxfolder', $folderProblems);
                 $this->_setFieldData('osc_amazon_remark', Constants::ORDER_REMARK_PENDING);
                 $this->save();
                 break;
@@ -183,7 +187,7 @@ class Order extends Order_parent
                     $remark .= ' (' . $response['reasonCode'] . ')';
                 }
                 $this->_setFieldData('oxtransstatus', 'NOT_FINISHED');
-                $this->_setFieldData('oxfolder', 'ORDERFOLDER_PROBLEMS');
+                $this->_setFieldData('oxfolder', $folderProblems);
                 $this->_setFieldData('osc_amazon_remark', $remark);
                 $this->save();
                 break;
@@ -191,7 +195,7 @@ class Order extends Order_parent
             case "AMZ_AUTH_AND_CAPT_OK":
                 // we move the order only if the oxtransstatus not OK before
                 if ($this->getFieldData('oxpaid') == '0000-00-00 00:00:00') {
-                    $this->_setFieldData('oxfolder', 'ORDERFOLDER_NEW');
+                    $this->_setFieldData('oxfolder', $folderNew);
                 }
                 $this->_setFieldData('oxpaid', date('Y-m-d H:i:s'));
                 $this->_setFieldData('oxtransstatus', 'OK');
@@ -208,7 +212,7 @@ class Order extends Order_parent
                         'AmazonPay Authorized (not Captured): ' . $data['chargeAmount']
                     );
                 }
-                $this->_setFieldData('oxfolder', 'ORDERFOLDER_NEW');
+                $this->_setFieldData('oxfolder', $folderNew);
                 $this->_setFieldData('oxtransstatus', 'OK');
                 $this->save();
                 break;
@@ -223,7 +227,7 @@ class Order extends Order_parent
                     $remark .= ' (' . $response['reasonCode'] . ')';
                 }
                 $this->_setFieldData('oxtransstatus', 'NOT_FINISHED');
-                $this->_setFieldData('oxfolder', 'ORDERFOLDER_PROBLEMS');
+                $this->_setFieldData('oxfolder', $folderProblems);
                 $this->_setFieldData('osc_amazon_remark', $remark);
                 $this->save();
                 break;

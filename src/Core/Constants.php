@@ -95,6 +95,19 @@ class Constants
     const PENDING_CHECKOUT_MAX_MINUTES = 23 * 60;
 
     /**
+     * Order folder (oxorder.oxfolder) for successfully authorised or captured Amazon Pay orders
+     * (module setting amazonPayOrderFolderNew), used when the setting is empty or names a folder
+     * the shop does not have (config option aOrderfolder)
+     */
+    const ORDER_FOLDER_NEW_DEFAULT = 'ORDERFOLDER_NEW';
+
+    /**
+     * Order folder (oxorder.oxfolder) for pending, failed or declined Amazon Pay payments
+     * (module setting amazonPayOrderFolderProblems), fallback as for ORDER_FOLDER_NEW_DEFAULT
+     */
+    const ORDER_FOLDER_PROBLEMS_DEFAULT = 'ORDERFOLDER_PROBLEMS';
+
+    /**
      * Modes of the "sign in via the Amazon email address" feature
      * (module setting amazonPayLoginByEMail). The feature signs a customer into
      * an existing shop account when the Amazon account uses the same email

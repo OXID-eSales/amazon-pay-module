@@ -274,6 +274,23 @@
             </div>
         </div>
 
+        <div class="form-group">
+            <label for="cmpscriptattributes">[{oxmultilang ident="OSC_AMAZONPAY_CMP_ATTRIBUTES"}]</label>
+            <div class="controls">
+                <input type="text" class="form-control" name="conf[amazonPayCmpScriptAttributes]" id="cmpscriptattributes" value="[{$cmpScriptAttributes|escape:'html'}]" placeholder='type="text/plain" data-usercentrics="Amazon Pay"' />
+                [{if $cmpDroppedAttributes}]
+                    <div class="alert alert-warning">
+                        [{oxmultilang ident="OSC_AMAZONPAY_CMP_ATTRIBUTES_DROPPED"}]
+                        <code>[{" "|implode:$cmpDroppedAttributes|escape:'html'}]</code>
+                    </div>
+                [{/if}]
+                [{if $cmpScriptAttributesUnblocked}]
+                    <div class="alert alert-danger">[{oxmultilang ident="OSC_AMAZONPAY_CMP_ATTRIBUTES_UNBLOCKED"}]</div>
+                [{/if}]
+                <span class="help-block">[{oxmultilang ident="HELP_OSC_AMAZONPAY_CMP_ATTRIBUTES"}]</span>
+            </div>
+        </div>
+
         <div class="form-group jsonform-error-captureType">
             <label for="captype">[{oxmultilang ident="OSC_AMAZONPAY_CAPTYPE"}]</label>
             <div class="controls">

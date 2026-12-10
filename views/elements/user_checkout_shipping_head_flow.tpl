@@ -1,4 +1,5 @@
 [{capture name="amazonpay_script"}]
+    ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
 $('#userChangeShippingAddress').click(function (e) {
     e.preventDefault();
 });
@@ -6,6 +7,7 @@ amazon.Pay.bindChangeAction('#userChangeShippingAddress', {
     amazonCheckoutSessionId: '[{$oViewConf->getAmazonSessionId()}]',
     changeAction: 'changeAddress'
 });
+    });
 [{/capture}]
 [{oxscript add=$smarty.capture.amazonpay_script}]
 <h3 class="panel-title">

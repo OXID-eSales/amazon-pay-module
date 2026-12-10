@@ -50,6 +50,32 @@ class ViewConfig extends ViewConfig_parent
     }
 
     /**
+     * Attributes of the Amazon Pay loader script for the consent management platform, escaped. Empty if no
+     * consent management platform is configured: then checkout.js is included directly.
+     *
+     * @return string
+     */
+    public function getAmazonPayCmpScriptAttributes(): string
+    {
+        return $this->getAmazonConfig()->getCmpScriptAttributes()->toHtml();
+    }
+
+    /**
+     * URL of the consent queue script (amazonpay-consent.js), with its modification time against stale caches
+     *
+     * @return string
+     */
+    public function getAmazonPayConsentScriptUrl(): string
+    {
+        $file = 'out/src/js/amazonpay-consent.js';
+        $url = (string)$this->getModuleUrl('osc_amazonpay', $file);
+        $path = (string)$this->getModulePath('osc_amazonpay', $file);
+        $mtime = is_file($path) ? filemtime($path) : false;
+
+        return $mtime ? $url . '?' . $mtime : $url;
+    }
+
+    /**
      * @return bool
      */
     public function isAmazonActive(): bool

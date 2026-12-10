@@ -3,6 +3,7 @@
 [{assign var="aPayload" value=$oViewConf->getPayloadSignIn()}]
 <div class="amazonpay-button [{$buttonclass}]" id="[{$buttonId}]"></div>
 [{capture name="amazonpay_login_script"}]
+    ;(window.oscAmazonPayWhenReady || function (fn) { if (window.amazon && window.amazon.Pay) { fn(); } })(function () {
     amazon.Pay.renderButton('#[{$buttonId}]', {
         merchantId: '[{$amazonConfig->getMerchantId()}]',
         ledgerCurrency: '[{$amazonConfig->getLedgerCurrency()}]',
@@ -16,6 +17,7 @@
             signature: '[{$oViewConf->signature}]',
             publicKeyId: '[{$amazonConfig->getPublicKeyId()}]'
         }
+    });
     });
 [{/capture}]
 [{oxscript add=$smarty.capture.amazonpay_login_script}]

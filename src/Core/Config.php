@@ -355,6 +355,19 @@ class Config
     }
 
     /**
+     * Script attributes for the consent management platform (module setting amazonPayCmpScriptAttributes).
+     * Empty: checkout.js is included directly, as before.
+     *
+     * @return CmpScriptAttributes
+     */
+    public function getCmpScriptAttributes(): CmpScriptAttributes
+    {
+        $value = Registry::getConfig()->getConfigParam('amazonPayCmpScriptAttributes');
+
+        return new CmpScriptAttributes(is_string($value) ? $value : '');
+    }
+
+    /**
      * Order folder for successfully authorised or captured Amazon Pay orders.
      * Default Constants::ORDER_FOLDER_NEW_DEFAULT.
      *

@@ -305,5 +305,6 @@ $aModule = [
         ['name' => 'amazonPayPendingCheckoutMinutes', 'type' => 'str', 'value' => '15', 'group' => null],
         ['name' => 'amazonPayOrderFolderNew', 'type' => 'str', 'value' => 'ORDERFOLDER_NEW', 'group' => null],
         ['name' => 'amazonPayOrderFolderProblems', 'type' => 'str', 'value' => 'ORDERFOLDER_PROBLEMS', 'group' => null],
+        ['name' => 'amazonPayCmpScriptAttributes', 'type' => 'str', 'value' => '', 'group' => null],
     ]
 ];

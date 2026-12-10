@@ -7,6 +7,7 @@
 
 namespace OxidSolutionCatalysts\AmazonPay\Controller;
 
+use OxidEsales\Eshop\Application\Model\Basket;
 use Exception;
 use OxidEsales\Eshop\Application\Component\UserComponent;
 use OxidEsales\Eshop\Application\Model\Address as CoreAddress;
@@ -483,21 +484,23 @@ class OrderController extends OrderController_parent
                 }
             }
 
-            if ($actShipSet && $actShipSet !== $lastShipSet) {
-                Registry::getUtilsView()->addErrorToDisplay('AMAZON_PAY_LASTSHIPSETNOTVALID');
-                $amazonConfig = oxNew(Config::class);
-                if ($amazonConfig->getAmazonPayLogging()) {
-                    $logger = new Logger();
-                    $logger->log(
-                        LogLevel::DEBUG,
-                        Registry::getLang()->translateString('AMAZON_PAY_LASTSHIPSETNOTVALID', 1) . PHP_EOL .
-                        'actShipSet: ' . $actShipSet . PHP_EOL .
-                        'lastShipSet: ' . $lastShipSet . PHP_EOL
-                    );
-                }
-            }
-
+            // the shipping method chosen before cannot be paid with Amazon Pay: change to the fallback
             if (!$actShipSet) {
+                if ($lastShipSet) {
+                    $amazonConfig = oxNew(Config::class);
+                    if ($amazonConfig->getAmazonPayLogging()) {
+                        $logger = new Logger();
+                        $logger->log(
+                            LogLevel::DEBUG,
+                            Registry::getLang()->translateString('AMAZON_PAY_LASTSHIPSETNOTVALID', 1) . PHP_EOL .
+                            'fallbackShipSet: ' . (string)$fallbackShipSet . PHP_EOL .
+                            'lastShipSet: ' . (string)$lastShipSet . PHP_EOL
+                        );
+                    }
+                    if ($amazonConfig->showShipSetChangeNotice()) {
+                        Registry::getUtilsView()->addErrorToDisplay('AMAZON_PAY_LASTSHIPSETNOTVALID');
+                    }
+                }
                 $actShipSet = (string)$fallbackShipSet;
             }
         }
@@ -522,7 +525,7 @@ class OrderController extends OrderController_parent
             $basket = Registry::getSession()->getBasket();
             $basket->setPayment(Constants::PAYMENT_ID_EXPRESS);
 
-            if ($anid !== '') {
+            if ($anid !== '' && !$this->isArticleInAmazonBasket($basket, $anid)) {
                 $basket->addToBasket(
                     $anid,
                     1
@@ -535,5 +538,24 @@ class OrderController extends OrderController_parent
             $database->rollbackTransaction();
             throw $exception;
         }
+    }
+
+    /**
+     * Whether the article is already in the basket. Entering the checkout again (e.g. a second return to the
+     * review page) must not add it once more and so raise its amount.
+     *
+     * @param Basket $basket
+     * @param string $articleId
+     * @return bool
+     */
+    protected function isArticleInAmazonBasket(Basket $basket, string $articleId): bool
+    {
+        foreach ($basket->getContents() as $basketItem) {
+            if ($basketItem->getProductId() === $articleId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -305,6 +305,22 @@ class Config
     }
 
     /**
+     * Whether the customer is told that the shipping method was changed to one that can be paid with
+     * Amazon Pay (message AMAZON_PAY_LASTSHIPSETNOTVALID). The change itself happens either way.
+     *
+     * @return bool
+     */
+    public function showShipSetChangeNotice(): bool
+    {
+        try {
+            return $this->getBoolConfigValue('blAmazonPayShowShipSetChangeNotice');
+        } catch (Throwable $throwable) {
+            // module configuration not installed again after the update
+            return true;
+        }
+    }
+
+    /**
      * @return bool
      */
     public function socialLoginDeactivated(): bool

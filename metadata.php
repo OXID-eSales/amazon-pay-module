@@ -291,6 +291,7 @@ $aModule = [
         ['name' => 'blAmazonSocialLoginDeactivated', 'type' => 'bool', 'value' => false, 'group' => null],
         ['name' => 'blAmazonAutomatedRefundActivated', 'type' => 'bool', 'value' => true, 'group' => null],
         ['name' => 'blAmazonAutomatedCancelActivated', 'type' => 'bool', 'value' => true, 'group' => null],
+        ['name' => 'blAmazonPayShowShipSetChangeNotice', 'type' => 'bool', 'value' => true, 'group' => null],
         ['name' => 'amazonPayCapType', 'type' => 'str', 'value' => '1', 'group' => null],
         ['name' => 'amazonPayLoginByEMail', 'type' => 'str', 'value' => '0', 'group' => null],
         ['name' => 'amazonPayRefundMailRecipient', 'type' => 'str', 'value' => '0', 'group' => null],
